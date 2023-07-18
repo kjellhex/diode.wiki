@@ -13,3 +13,20 @@ Diode is only 4 classes: a fast `Server` built on the awesome async/io, an HTTP 
 Your services are yours. The only constraint is the need for a `serve()` method.
 It is designed to make it easy to build and deploy an HTTP service quickly - perhaps for a demo or a test.
 
+**Getting started**
+
+```
+class Hello
+  def serve(request)
+    body = JSON.dump({ "message": "Hello World!" })
+    Diode::Response.new(200, body)
+  end
+end
+
+require 'diode/server'
+routing = [
+  [%r{^/}, "Hello"]
+]
+Diode::Server.new(3999, routing).start
+# visit http://localhost:3999/
+```
