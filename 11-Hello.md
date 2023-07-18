@@ -1,3 +1,4 @@
+## Code
 Let's build a simple Hello World server.
 Put the following into a file named `hello-server.rb`:
 ```
@@ -20,6 +21,8 @@ Run the server:
 ```
 $ ruby hello-server.rb
 ```
-and visit the page at http://localhost:3999/
+and visit the page at http://localhost:3999/ to see the JSON message.
+Note that it has `Content-Type: application/json` by default.
 
+## Explanation
 
