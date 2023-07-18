@@ -1,5 +1,5 @@
 
-Diode is a fast, simple, pure-ruby application server.
+**A fast, simple, pure-ruby application server.**
 
 **Why Diode?**
 
