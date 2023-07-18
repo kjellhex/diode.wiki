@@ -55,7 +55,7 @@ end
 ```
 
 # Tutorials
-01. Hello World
+01. [Hello World](https://github.com/kjellhex/diode/wiki/01-Hello)
 02. Config - application-wide settings and configuring an individual service
 03. Multi - handle both GET and POST on the same URL path
 04. Database - a database-driven response content
