@@ -1,4 +1,4 @@
-# Diode
+
 Diode is a fast, simple, pure-ruby application server.
 
 **Why Diode?**
