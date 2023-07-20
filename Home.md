@@ -41,6 +41,8 @@ The first match in the list wins, so you may want to put the most specific patte
 
 Any third or more arguments after the class name are passed to the constructor of the class so they can serve as configuration settings for that service. That means you can create a parametric or generic service, and use several different instances of it. For example, a translation service that is used several times, each time configured to translate a different language. 
 
+These details are all illustrated in the tutorials.
+
 **Structure of a service**
 
 A service has a serve() method that is given a request as an argument, and must return a response.
