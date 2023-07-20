@@ -27,4 +27,28 @@ Note that it has `Content-Type: application/json` by default.
 
 ## How does it work?
 
+The `Hello` class is the service. It can do anything you like, but to function as a Diode service, it needs to respond to the method #serve. The `serve` method is given a Diode::Request as its argument. The request has lots of features, but while we ignore them all here for simplicity. No matter what the request, the service simply returns a welcome message.
 
+The response consists of the HTTP status code (200), and a String for the body. In this example, we omit the optional hash of HTTP Response headers for simplicity, but Diode is built in ruby-style for developer convenience, so the response will be given a few essential headers automatically: 
+- Content-Type
+- Date
+- Cache-Control
+- Server
+- Connection
+- Content-Length
+
+Next we need to `require diode/server` to load the Diode::Server, Diode::Request, Diode::Response and Diode::Static.
+
+When you have many services in an application, the **routing** specifies which services support each path pattern.  In this case, since we have only one service, all requests with paths starting with "/" (which is all) are passed to the service named "Hello". The `%r{}` syntax is convenient because it means you do not have to escape slashes in your path patterns. So this first routing rule says "for any request matching this pattern, create an instance of Hello and call the serve() method, passing the request as the argument.
+
+```
+routing = [
+  [%r{^/}, "Hello"]
+]
+```
+
+After the pattern, the second item in the list is a String, the name of the class of the service. Since it is a string, the class of that name does not already need to be loaded into memory. But by the time you create the server and provide it with routing instructions, all service classes must have been defined and loaded becasue the server will validate that each service class exists.
+
+Then the server starts, and will respond to all requests by invoking the Hello service.
+
+ 
