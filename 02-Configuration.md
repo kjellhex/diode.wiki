@@ -1,7 +1,7 @@
 Diode supports two types of configuration: application-wide properties and settings that are specific to an instance of a service. That means you may deploy the same service multiple times on different paths, each with different settings. All services have access to the application-level settings.
 
 ## Code
-
+### Service
 Let's define a service that can be configured to behave differently based on some settings:
 ``` ruby
 # time-service.rb
@@ -14,7 +14,7 @@ class TimeService
 
   def serve(request)
     p request  # useful to see what is coming in the request during development and early testing
-    h = { "name": "Simple Example", "location": @city } # use the servlet-specific property version
+    h = { "name": "Time Service", "location": @city } # use the servlet-specific property @city
     h["time"] = DateTime.now.new_offset(@tz).to_time.rfc2822
     h["stage"] = request[:environment] # use an application-wide property - shortcut to request.env[:environment]
     body = JSON.dump(h)
@@ -23,6 +23,7 @@ class TimeService
 
 end
 ```
+### Server
 Now let's use that service multiple times, each with different configuration settings:
 ``` ruby
 # time-server.rb
@@ -46,6 +47,7 @@ puts("[+] listening on port #{port}")
 diode.start()
 puts("\r[.] stopped")
 ```
+### Running the sample
 Start the server:
 ``` bash
 $ ruby time-server.rb
@@ -55,7 +57,7 @@ And visit http://localhost:3999/cet and http://localhost:3999/kst and http://loc
 
 
 ## How does it work?
-
+### Extra routing arguments
 This server runs the same service with three different configurations. The routing rules match `/cet` with an instance of `TimeService` which is configured with the third and subsequent items in the routing rule (the inner list). 
 ``` ruby
 routing = [
@@ -64,11 +66,30 @@ routing = [
   [%r{^/},    "TimeService", "UTC", "London"]  # catch any other path
 ]
 ```
-The `TimeService` is mounted again for Korean Standard Time for Seoul, and finally a catch-all routing rule matches any other path and is configured for Universal Time. So for the first routing rule, the values `["CET","Stockholm"]` are passed as arguments to `initialize` method of the `TimeService` class which expects a timezone or Offset String and a city name. 
+The `TimeService` is mounted again for Korean Standard Time for Seoul, and finally a catch-all routing rule matches any other path and is configured for Universal Time. So for the first routing rule, the values `["CET","Stockholm"]` are passed as arguments to `initialize` method of the `TimeService` class which expects a timezone or Offset String and a city name.
 ``` ruby
 def initialize(timezone, city)
   @tz = timezone
   @city = city
 end
 ```
-
+### Using service settings
+The `serve` method demonstrates how service-specific settings are used. The instance variables `@tz` and `@city` were defined when the service was instantiated so they are available for use:
+``` ruby
+h = { "name": "Simple Example", "location": @city }
+h["time"] = DateTime.now.new_offset(@tz).to_time.rfc2822
+```
+### Using application settings
+Application-wide settings are passed as the third argument when creating the `Diode::Server`:
+``` ruby
+settings = {
+  "environment": "development",
+  "dbconnect": "postgresql://localhost:5432/work"
+}
+diode = Diode::Server.new(port, routing, settings)
+```
+They are then automatically made available to every service by attaching a copy to each request as the `request.env` hash. There is also a convenient shorthand syntax for accessing the settings:
+``` ruby
+h["stage"] = request.env[:environment]
+h["stage"] = request[:environment]     # shorthand
+```
