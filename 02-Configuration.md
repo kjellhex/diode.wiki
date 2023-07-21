@@ -13,7 +13,6 @@ class TimeService
   end
 
   def serve(request)
-    p request  # useful to see what is coming in the request during development and early testing
     h = { "name": "Time Service", "location": @city } # use the servlet-specific property @city
     h["time"] = DateTime.now.new_offset(@tz).to_time.rfc2822
     h["stage"] = request[:environment] # use an application-wide property - shortcut to request.env[:environment]
