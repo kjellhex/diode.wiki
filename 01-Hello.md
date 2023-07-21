@@ -35,6 +35,7 @@ def serve(request)
 end
 ```
 ### Response
+
 The method creates the response body as a JSON message, and then creates a Diode::Response to return to the server.
 The Diode::Response takes arguments of the HTTP status code (in this case 200 OK), and an optional response body. 
 In this example, we omit the optional hash of HTTP Response headers for simplicity, but Diode is built in ruby-style for developer convenience, so the response will be given a few essential headers automatically: 
