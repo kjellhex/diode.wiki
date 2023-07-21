@@ -56,5 +56,19 @@ And visit http://localhost:3999/cet and http://localhost:3999/kst and http://loc
 
 ## How does it work?
 
-
+This server runs the same service with three different configurations. The routing rules match `/cet` with an instance of `TimeService` which is configured with the third and subsequent items in the routing rule (the inner list). 
+``` ruby
+routing = [
+  [%r{^/cet}, "TimeService", "CET", "Stockholm"],
+  [%r{^/kst}, "TimeService", "KST", "Seoul"],
+  [%r{^/},    "TimeService", "UTC", "London"]  # catch any other path
+]
+```
+The `TimeService` is mounted again for Korean Standard Time for Seoul, and finally a catch-all routing rule matches any other path and is configured for Universal Time. So for the first routing rule, the values `["CET","Stockholm"]` are passed as arguments to `initialize` method of the `TimeService` class which expects a timezone or Offset String and a city name. 
+``` ruby
+def initialize(timezone, city)
+  @tz = timezone
+  @city = city
+end
+```
 
