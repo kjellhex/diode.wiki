@@ -51,7 +51,8 @@ Start the server:
 $ ruby time-server.rb
 [+] listening on port 3999
 ```
-And visit http://localhost:3999/cet or /kst or any other path to see the difference.
+And visit http://localhost:3999/cet and http://localhost:3999/kst and http://localhost:3999/ to see the difference.
+
 
 ## How does it work?
 
