@@ -60,7 +60,7 @@ routing = [
 
 After the pattern, the second item in the list is a String, the name of the class of the service. Since it is a string, the class of that name does not already need to be loaded into memory. But by the time you create the server and provide it with routing instructions, all service classes must have been defined and loaded becasue the server will validate that each service class exists.
 
-### Running the sample
+### Starting
 ``` ruby
 server = Diode::Server.new(3999, routing).start()
 ```
