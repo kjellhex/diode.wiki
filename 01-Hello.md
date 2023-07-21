@@ -49,6 +49,10 @@ routing = [
 
 After the pattern, the second item in the list is a String, the name of the class of the service. Since it is a string, the class of that name does not already need to be loaded into memory. But by the time you create the server and provide it with routing instructions, all service classes must have been defined and loaded becasue the server will validate that each service class exists.
 
-Then the server starts, and will respond to all requests by invoking the Hello service.
+``` ruby
+server = Diode::Server.new(3999, routing).start()
+```
 
- 
+The server starts, listens on port 3999, using the routing rules that have been set up, and will respond to all requests by invoking the Hello service.
+
+Congatulations! You have built your first Diode-powered REST application server.
