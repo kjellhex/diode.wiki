@@ -80,16 +80,27 @@ h = { "name": "Simple Example", "location": @city }
 h["time"] = DateTime.now.new_offset(@tz).to_time.rfc2822
 ```
 ### Using application settings
-Application-wide settings are passed as the third argument when creating the `Diode::Server`:
+Of course, application settings could be defined as global variables but you might find it better to define them in a hash and pass the hash to the server. Application-wide `settings` are passed as the third argument when creating the `Diode::Server`:
 ``` ruby
 settings = {
   "environment": "development",
   "dbconnect": "postgresql://localhost:5432/work"
 }
 diode = Diode::Server.new(port, routing, settings)
-```
+``` 
 They are then automatically made available to every service by attaching a copy to each request as the `request.env` hash. There is also a convenient shorthand syntax for accessing the settings:
 ``` ruby
 h["stage"] = request.env[:environment]
 h["stage"] = request[:environment]     # shorthand
+```
+
+### Starting and stopping
+
+While we can create the server and start it right away, there are often reasons to split those two steps.
+In this example, we want to remind the user which port is listening, and report when the server has stopped.
+You may also want to modify the server before starting it, as we will see later when adding a filter.
+``` ruby
+puts("[+] listening on port #{port}")
+diode.start()
+puts("\r[.] stopped")
 ```
