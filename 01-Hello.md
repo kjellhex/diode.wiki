@@ -26,7 +26,7 @@ and visit the page at http://localhost:3999/ to see the JSON message.
 Note that it has `Content-Type: application/json` by default.
 
 ## How does it work?
-
+### Service
 The `Hello` class is the service. It can do anything you like, but to function as a Diode service, it needs to respond to the method #serve. The `serve` method is given a Diode::Request as its argument. The request has lots of features, but while we ignore them all here for simplicity. No matter what the request, the service simply returns a welcome message.
 ``` ruby
 def serve(request)
@@ -34,6 +34,7 @@ def serve(request)
   Diode::Response.new(200, body)
 end
 ```
+### Service
 The method creates the response body as a JSON message, and then creates a Diode::Response to return to the server.
 The Diode::Response takes arguments of the HTTP status code (in this case 200 OK), and an optional response body. 
 In this example, we omit the optional hash of HTTP Response headers for simplicity, but Diode is built in ruby-style for developer convenience, so the response will be given a few essential headers automatically: 
@@ -43,6 +44,8 @@ In this example, we omit the optional hash of HTTP Response headers for simplici
 - Server
 - Connection
 - Content-Length
+
+### Server
 
 Next we need to `require diode/server` to load the Diode::Server, Diode::Request, Diode::Response and Diode::Static.
 
@@ -56,6 +59,7 @@ routing = [
 
 After the pattern, the second item in the list is a String, the name of the class of the service. Since it is a string, the class of that name does not already need to be loaded into memory. But by the time you create the server and provide it with routing instructions, all service classes must have been defined and loaded becasue the server will validate that each service class exists.
 
+### Running the sample
 ``` ruby
 server = Diode::Server.new(3999, routing).start()
 ```
