@@ -2,7 +2,7 @@
 
 Let's build a simple Hello World server.
 Put the following into a file named `hello-server.rb`:
-```
+``` ruby
 class Hello
   def serve(request)
     body = JSON.dump({ "message": "Hello World!" })
@@ -19,7 +19,7 @@ server.start()
 ```
 
 Run the server:
-```
+``` bash
 $ ruby hello-server.rb
 ```
 and visit the page at http://localhost:3999/ to see the JSON message.
@@ -28,8 +28,15 @@ Note that it has `Content-Type: application/json` by default.
 ## How does it work?
 
 The `Hello` class is the service. It can do anything you like, but to function as a Diode service, it needs to respond to the method #serve. The `serve` method is given a Diode::Request as its argument. The request has lots of features, but while we ignore them all here for simplicity. No matter what the request, the service simply returns a welcome message.
-
-The response consists of the HTTP status code (200), and a String for the body. In this example, we omit the optional hash of HTTP Response headers for simplicity, but Diode is built in ruby-style for developer convenience, so the response will be given a few essential headers automatically: 
+``` ruby
+def serve(request)
+  body = JSON.dump({ "message": "Hello World!" })
+  Diode::Response.new(200, body)
+end
+```
+The method creates the response body as a JSON message, and then creates a Diode::Response to return to the server.
+The Diode::Response takes arguments of the HTTP status code (in this case 200 OK), and an optional response body. 
+In this example, we omit the optional hash of HTTP Response headers for simplicity, but Diode is built in ruby-style for developer convenience, so the response will be given a few essential headers automatically: 
 - Content-Type
 - Date
 - Cache-Control
@@ -56,3 +63,6 @@ server = Diode::Server.new(3999, routing).start()
 The server starts, listens on port 3999, using the routing rules that have been set up, and will respond to all requests by invoking the Hello service.
 
 Congatulations! You have built your first Diode-powered REST application server.
+
+Although this is a very simple example, you can probably see how useful this could be when you need to quickly build
+a REST API to produce a certain response for testing.
