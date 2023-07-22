@@ -157,6 +157,49 @@ Diode::Response.new(200, body, {"Content-Type" => "application/xml"})
 ```
 Since the Book service is producing XML, the `Content-Type` header needs to be set to `application/xml` because Diode defaults to JSON.
 
-### Updating a record
+### XML records
+The `Book` service updates the database if a valid record is posted to the `/book` path. The first thing to check is that the request is XML of some kind, either `text/xml` or `application/xml`. If not, the request is rejected with a 400 Bad Request response.
+```ruby
+  def post(request)
+    return Diode::Response.new(400, JSON.dump({"reason": "not xml"})) unless request.headers["Content-Type"].downcase().end_with?("/xml")
+```
+For JSON payloads, the `json` gem provides excellent support for parsing and generating JSON. For XML, however, there is a long and sorry history of XML parsers having security holes, due in part to the nature of the XML specification. Diode took a design decision not to use a full-featured XML parser but to instead insist on a very strict format which lends itself to safe parsing.
+
+The strict format requires a data record to be flat (no hierarchy, like the columns in a relational database table). The parent tag (eg. `record`) can be named anything and it may have an optional `id` attribute. That is the only attribute that is meaningful - any other attributes on this tag or its children are ignored. Only direct children are allowed, and for each child the tagName is the name of the field, and the tag content is the value of that field. All values are treated as strings.
+```xml
+<record id="3">
+  <fieldname>Value</fieldname>
+  <another>17</another>
+</record>
+```
+This strict format is not flexible by design. It allows for communicating the values of the fields of a record, and the unique identifier of that record, and nothing else. No entities, no expansion, no XXE vulnerabilities. Small, simple, secure - that's what we like. It allows Diode to implement a strict, secure XML parser which is accessed through the `request.hash_xml()` method:
+```ruby
+    request.hash_xml()  # parse the XML payload into the request.fields hash
+    p request
+    bookid = request.fields["id"] || ""
+    title = request.fields["title"] || ""
+    author = request.fields["author"] || ""
+```
+The `hash_xml` method reads the body and parses the XML into a hash named `fields`, so the XML:
+```xml
+<book id="3">
+  <title>War and Peace</title>
+  <author>Richard Haas</author>
+</book>
+``
+is parsed by `hash_xml` into:
+```ruby
+{
+  "id" => "3",
+  
+}
+```
+
+```ruby
+    return Diode::Response.new(400, JSON.dump({"reason": "need id, title, author"})) if bookid.empty? or author.empty? or title.empty?
+    $db.execute("UPDATE books SET title=?, author=? WHERE id=?", [title, author, bookid])
+    Diode::Response.new(200, "<status>success</status>", {"Content-Type" => "application/xml"})
+  end
+```
 
 
