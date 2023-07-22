@@ -1,5 +1,5 @@
 ## Code
-Let's build a simple REST server that supports GET enquiries and POST updates.
+Let's build a simple REST server that supports GET enquiries and POST updates, and also see how easily request parameters can be accessed.
 
 ### Server
 We can start with a minimal server:
@@ -9,8 +9,11 @@ require 'diode/server'
 routing = [
   [%r{^/status$}, "Status"]      # GET and POST
 ]
+settings = {
+  "category": "development"
+}
 load 'status.rb'
-diode = Diode::Server.new(3999, routing).start()
+diode = Diode::Server.new(3999, routing, settings).start()
 ```
 This will respond to a GET or POST request with a path matching exactly `/status` and that is all. Anything else will return a standard HTML 404 response. 
 
@@ -27,6 +30,7 @@ class Status
 
   def get(request)
     h = { "operationalStatus": @@operationalStatus.to_s() }
+    h["category"] = request["category"] if request.params["extra"].to_s == "true"
     Diode::Response.new(200, JSON.dump(h), {"Cache-Control" => "no-cache"})
   end
 
@@ -48,6 +52,17 @@ class Status
 
 end
 ```
+### Running
+Start the server:
+``` bash
+$ ruby status-server.rb
+```
+and visit http://127.0.0.1:3999/status to see the initial status:
+``` json
+{ "operationalStatus": "online" }
+```
+
+To update the status, POST a request using Postman or Rester 
 
 ## How does it work?
 
