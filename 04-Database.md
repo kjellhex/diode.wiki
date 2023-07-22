@@ -69,6 +69,8 @@ class Book
     return Diode::Response.new(400, JSON.dump({"reason": "need id, title, author"})) if bookid.empty? or author.empty? or title.empty?
     $db.execute("UPDATE books SET title=?, author=? WHERE id=?", [title, author, bookid])
     Diode::Response.new(200, "<status>success</status>", {"Content-Type" => "application/xml"})
+  rescue
+    Diode::Response.new(500, "<status>failure</status>", {"Content-Type" => "application/xml"})
   end
   
   def assemble_xml(id, title, author)
@@ -191,14 +193,17 @@ is parsed by `hash_xml` into:
 ```ruby
 {
   "id" => "3",
-  
+  "title" => "War & Peace",
+  "author" => "Richard Haas"
 }
 ```
-
+Now that the field values have been extracted, the update request is rejected if any of the three fields is empty. We omit here any more detailed input validation. Finally, the database record is updated with the given data, and a success response returned. Should anything go wrong with the database operation, a failure message is returned instead.
 ```ruby
     return Diode::Response.new(400, JSON.dump({"reason": "need id, title, author"})) if bookid.empty? or author.empty? or title.empty?
     $db.execute("UPDATE books SET title=?, author=? WHERE id=?", [title, author, bookid])
     Diode::Response.new(200, "<status>success</status>", {"Content-Type" => "application/xml"})
+  rescue
+    Diode::Response.new(500, "<status>failure</status>", {"Content-Type" => "application/xml"})
   end
 ```
 
