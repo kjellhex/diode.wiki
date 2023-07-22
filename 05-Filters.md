@@ -87,16 +87,27 @@ The second task of a filter is to pass the request to the next filter in the cha
 
 When a server is created, it has a list of filters which contains only itself. When a filter is added, it is placed first in the chain:
 ```ruby
-# before: server.filters == [server]
-server.filters.unshift(authFilter)
-# after: server.filters == [authFilter, server]
+  # before: server.filters == [server]
+  server.filters.unshift(authFilter)
+  # after: server.filters == [authFilter, server]
 ```
 If more filters were added, they too would be prepended to the chain with the server at the end of the chain.
 When a request arrives, it gets a copy of the filters chain. As each filter performs its processing, it needs to pass control to the next filter:
 ```ruby
-nextFilter = request.filters.shift()
-response = nextFilter.serve(request)
-# or
-response = (request.filters.shift).serve(request)
+  nextFilter = request.filters.shift()
+  response = nextFilter.serve(request)
+    # or
+  response = (request.filters.shift).serve(request)
 ```
-Note that in the second form, the parentheses are important because they cause the evaluation `shift` to occur first, before the request (with its copy of the filter chain) is passed to the serve method of the next filter. Without the parentheses, the request is passed with the original chain with the current filter still first in the list, leading to an endless loop.
+Note that in the second form, the parentheses are important because they cause the evaluation `shift` to remove the first item in the chain first, before the request (with its copy of the filter chain) is passed to the serve method of the next filter. Without the parentheses, the request is passed with the original chain with the current filter still first in the list, leading to an endless loop.
+
+### Post-processing
+Some possible applications of post-processing might include:
+- adding standard security headers to responses in one place instead of modifying each service
+- logging information about responses
+The response can be modified, and then it must be returned:
+```ruby
+  # do post-processing with the response
+  response.headers["Cache-Control"] = "no-store"
+  return response
+```
