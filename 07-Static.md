@@ -6,8 +6,7 @@ For example, if you want to provide some demonstration code to someone who does 
 ## Code
 
 ### Server
-Use the code in the examples/07-static folder
-
+Copy the files in the [examples/07-static](https://github.com/kjellhex/diode/tree/master/examples/07-static) folder into a working directory and run the server from there:
 ```ruby
 require 'diode/server'
 routing = [
@@ -22,9 +21,7 @@ and start the server:
 ```bash
 $ ruby static-server.rb
 ```
-then visit http://127.0.0.1:3999/
-
-
+then visit http://127.0.0.1:3999/ to see the demonstration page. Edit the data and save your changes.
 
 ## How does it work?
 
