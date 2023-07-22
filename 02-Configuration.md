@@ -15,7 +15,7 @@ class TimeService
   def serve(request)
     h = { "name": "Time Service", "location": @city } # use the servlet-specific property @city
     h["time"] = DateTime.now.new_offset(@tz).to_time.rfc2822
-    h["stage"] = request[:environment] # use an application-wide property - shortcut to request.env[:environment]
+    h["stage"] = request[:environment] # use an application-wide property
     body = JSON.dump(h)
     Diode::Response.new(200, body)
   end
