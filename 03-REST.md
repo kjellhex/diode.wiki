@@ -22,7 +22,7 @@ The `Status` service maintains the value of the class variable `@@operationalSta
 ``` ruby
 class Status
   @@operationalStatus = :online
-  @@validStates = ["online", "quiet", "offline"]
+  @@validStates = [:online, :quiet, :offline]
 
   def serve(request)
     request.method == "GET" ? get(request) : post(request)
@@ -72,9 +72,22 @@ and to see more details, add a parameter: http://127.0.0.1:3999/status?extra=tru
 ```
 
 To update the status, POST a request to http://127.0.0.1:3999/status with a body:
-```
+``` json
 { "state": "offline" }
 ```
 
 ## How does it work?
+
+### Application state
+Common options for maintaining some state in an application include using global variables (which can be accessed in any service), class variables (available only in instances of that service), or an external location such as database or file system.
+In this case, we store the status in a class variable for demonstration purposes:
+``` ruby
+class Status
+  @@operationalStatus = "online"
+  @@validStates = ["online", "quiet", "offline"]
+```
+
+
+
+
 
