@@ -99,5 +99,31 @@ Why does Diode only support GET and POST? Why not PATCH and HEAD and PUT? For tw
 2. The security philosophy of Diode is to keep it secure by keeping it small and simple. Diode has not yet encountered any decent argument why anything more than GET and POST is needed. GET makes sense for an enquiry that does not change the underlying data. POST makes sense to any request that does change the underlying data, whether that change is creating, updating, or deleting a record, or updating just one field in a record.
 If however you really need those HTTP methods (for example, you want to build a mock server to test an existing REST client that uses those methods) then feel free to fork Diode and change the Diode::Request to allow more methods.
 
+### GET
+The `get` method handles GET requests and responds with a JSON payload containing the current operational status. If the request contains a parameter with the name `extra` having a value of "true", then another field is added to the response payload. The `category` field is added to the JSON with the value of an application setting. 
+Pay attention to the difference between the "strings" and :symbols. Recall that the application settings used the format which makes the key a symbol `:category` so it must be accessed as `request[:category]` not `request["category"]`. JSON is more lenient however so you can add a field using either a string or symbol as the field name.
+``` ruby
+def get(request)
+  h = { "operationalStatus": @@operationalStatus.to_s() }
+  h[:category] = request[:category] if request.params["extra"].to_s == "true"
+  Diode::Response.new(200, JSON.dump(h), {"Cache-Control" => "no-cache"})
+end
+```
+The response also includes a third parameter to override the value of the `Cache-Control` header.
+
+### Bad Request
+The `post` method validates the request and if the request fails that validation then a 400 Bad Request response must be sent. Since that happens a couple of times, its worth extracting it into its own method:
+``` ruby
+def badRequest()
+  Diode::Response.new(400, JSON.dump({"status": "bad request"}))
+end
+```
+### POST
+The `post` method first checks that the posted body is JSON, and then tries to parse it. 
+``` ruby
+return badRequest() unless request.headers["Content-Type"].downcase() == "application/json"
+payload = JSON.parse(request.body)
+```
+
 
 
