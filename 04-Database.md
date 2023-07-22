@@ -45,6 +45,7 @@ class Book
   def get(request)
     if request.params.key?("id")
       bookid = request.params["id"] || ""
+      return Diode::Response.new(404, JSON.dump({"reason": "no id"})) if bookid.empty?
       row = $db.execute("SELECT * FROM books WHERE id=?", bookid.to_i()).first()
       return Diode::Response.new(404, JSON.dump({"reason": "not found"})) if row.empty?
       bookid, title, author = row
@@ -55,7 +56,7 @@ class Book
       }
       body = "<list>\n#{list.join("\n")}\n</list>"
     end
-    Diode::Response.new(200, body, {"Content-Type" => "application/xml", "Cache-Control" => "no-cache"})
+    Diode::Response.new(200, body, {"Content-Type" => "application/xml"})
   end
 
   def post(request)
@@ -67,7 +68,7 @@ class Book
     author = request.fields["author"] || ""
     return Diode::Response.new(400, JSON.dump({"reason": "need id, title, author"})) if bookid.empty? or author.empty? or title.empty?
     $db.execute("UPDATE books SET title=?, author=? WHERE id=?", [title, author, bookid])
-    Diode::Response.new(200, "<status>success</status>", {"Content-Type" => "application/xml", "Cache-Control" => "no-cache"})
+    Diode::Response.new(200, "<status>success</status>", {"Content-Type" => "application/xml"})
   end
   
   def assemble_xml(id, title, author)
@@ -139,7 +140,22 @@ end
 ```
 
 ### Fetching a specific record
-
+For a specific record, given by the `id` parameter, the service needs to get the value of the `id` parameter, defaulting to empty string if there is no value. If the id is empty, reject the request with a 400 Bad Request response. Try to get the record from the database - the result is a list of lists, where each inner list contains the values for the record. If the outerlist is empty then no record was found, and we reject the request with a 400 response:
+```ruby
+if request.params.key?("id")
+  bookid = request.params["id"] || ""
+  return Diode::Response.new(404, JSON.dump({"reason": "no id"})) if bookid.empty?
+  row = $db.execute("SELECT * FROM books WHERE id=?", bookid.to_i()).first()
+  return Diode::Response.new(404, JSON.dump({"reason": "not found"})) if row.empty?
+```
+Only if the record was found does the service return the corresponding XML:
+```ruby
+  bookid, title, author = row
+  body = assemble_xml(bookid, title, author)
+end
+Diode::Response.new(200, body, {"Content-Type" => "application/xml"})
+```
+Since the Book service is producing XML, the `Content-Type` header needs to be set to `application/xml` because Diode defaults to JSON.
 
 ### Updating a record
 
