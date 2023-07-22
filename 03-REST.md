@@ -37,7 +37,7 @@ class Status
   def post(request)
     return badRequest() unless request.headers["Content-Type"].downcase() == "application/json"
     payload = JSON.parse(request.body)
-    newState = payload["state"]
+    newState = payload["state"].to_sym
     unless @@validStates.include?(newState)
       p :badstate, payload, request # so we can see what the payload contains
       return badRequest()
