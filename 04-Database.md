@@ -48,17 +48,10 @@ class Book
       row = $db.execute("SELECT * FROM books WHERE id=?", bookid.to_i()).first()
       return Diode::Response.new(404, JSON.dump({"reason": "not found"})) if row.empty?
       bookid, title, author = row
-      body = [
-      "<book id=\"#{bookid}\">",
-      "  <title>#{title}</title>",
-      "  <author>#{author}</author>",
-      "</book>"].join("\n")
+      body = assemble_xml(bookid, title, author)
     else # return all books
       list = $db.execute("SELECT * FROM books").collect{ |id,title,author|
-        ["  <book id=\"#{id}\">",
-        "    <title>#{title}</title>",
-        "    <author>#{author}</author>",
-        "  </book>"].join("\n")
+        assemble_xml(id, title, author)
       }
       body = "<list>\n#{list.join("\n")}\n</list>"
     end
@@ -75,6 +68,14 @@ class Book
     return Diode::Response.new(400, JSON.dump({"reason": "need id, title, author"})) if bookid.empty? or author.empty? or title.empty?
     $db.execute("UPDATE books SET title=?, author=? WHERE id=?", [title, author, bookid])
     Diode::Response.new(200, "<status>success</status>", {"Content-Type" => "application/xml", "Cache-Control" => "no-cache"})
+  end
+  
+  def assemble_xml(id, title, author)
+    ["<book id=\"#{bookid}\">",
+     "  <title>#{title}</title>",
+     "  <author>#{author}</author>",
+     "</book>"
+    ].join("\n")
   end
 
 end
@@ -117,7 +118,25 @@ And to update the details of War and Peace, POST to the same URL:
 Setting up the database is trivial for anyone with experience of SQL, and for everyone else the [SQLite3 documentation](https://rubydoc.info/gems/sqlite3) is a great place to start. The only interesting aspect of the server is that we create a reference to the database in the global `$db` variable so that it is available to any service.
 
 ### Fetching all records
-
+If no `id` parameter is given in the request URL, then all records are returned. The query returns all books, and we collect a string for each book, join them with newlines, and wrap it all in a `<list>` tag.
+```ruby
+else # return all books
+  list = $db.execute("SELECT * FROM books").collect{ |id,title,author|
+    assemble_xml(id, title, author)
+  }
+  body = "<list>\n#{list.join("\n")}\n</list>"
+end
+```
+Each record is formatted by the `assemble_xml` method:
+```ruby
+def assemble_xml(id, title, author)
+  ["<book id=\"#{bookid}\">",
+   "  <title>#{title}</title>",
+   "  <author>#{author}</author>",
+   "</book>"
+  ].join("\n")
+end
+```
 
 ### Fetching a specific record
 
