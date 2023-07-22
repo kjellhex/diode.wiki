@@ -1,13 +1,19 @@
+## Motivation
+Diode makes it easy to build data-driven REST services, but often those services are consumed by a web application. Demonstrating the services then might involve a web page fetching the data, populating a form, and posting the changes back to the server. While Diode is designed to operate behind a web server that can serve statis content, leaving the diode-powered server to handle rest services only, there may be times (such as a quick demo) when it would be convenient for the server to serve up some limited static content as well.
+
+For example, if you want to provide some demonstration code to someone who does not have the ability or time to install and configure a web server and deploy the static content needed to connect with the diode services, just have the diode serve also provide the HTML, CSS, and JavaScript directly.
+
 ## Code
 
 ### Server
-Place the server code in `static-server.rb`:
+Use the code in the examples/07-static folder
+
 ```ruby
 require 'diode/server'
-require 'diode/static'
 routing = [
-	[%r{^/stat7/},  "Diode::Static"],
-	[%r{^/eg/},     "Diode::Static", ".."]
+  [%r{^/book$}, "Book"],
+  [%r{^/img/},  "Diode::Static", "assets/images"],
+  [%r{^/},      "Diode::Static"]
 ]
 load './hello-service.rb'
 Diode::Server.new(3999, routing).start()
