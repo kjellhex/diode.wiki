@@ -193,7 +193,7 @@ is parsed by `hash_xml` into:
 ```ruby
 {
   "id" => "3",
-  "title" => "War & Peace",
+  "title" => "War and Peace",
   "author" => "Richard Haas"
 }
 ```
