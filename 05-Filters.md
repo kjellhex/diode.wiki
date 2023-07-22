@@ -20,12 +20,7 @@ server.start()
 ```
 Start the server and visit http://127.0.0.1:3999/ to see the welcome message.
 
-## Authentication filter
-For normal processing, a filter:
-- can optionally perform pre-processing on the request
-- must invoke the next filter
-- can optionally perform post-processing on the response
-In the event of an error or rejection of the request, a response can be returned instead of passing on control to the next filter in the chain.
+### Authentication filter
 
 Add this code to `auth-filter.rb`:
 ```ruby
@@ -61,3 +56,47 @@ server.filters.unshift(authFilter)
 server.start()
 ```
 
+Start the server and visit http://127.0.0.1:3999/ and the response will be a 402 rejection message because the request was not authenticated.
+Now add an `Authorization` header with a value of `Bearer token-123=` and try again to be authenticated and see the greeting message.
+
+## How does it work?
+
+A filter is any class that implements a `serve` method. For normal processing, a filter's serve method:
+- can optionally perform pre-processing on the request
+- must invoke the next filter
+- can optionally perform post-processing on the response
+In the event of an error or rejection of the request, a response can be returned instead of passing on control to the next filter in the chain.
+
+### Preprocessing
+Authentication can be done in a variety of ways: with an API token, a JWT token, or a session cookie. Some of these are granted after signing in. In this demonstration, we accept a hard-coded credential but in practice the token would be verified in some acceptable way, such as comparing against the in-memory list of session tokens, or by verifying a digital signature. 
+
+The point of this demonstration is that the filter has access to the request and can intercept it if it is not acceptable. In this case, if the token does not match, the filter does not pass on the request further along the chain. Instead it rejects the request by returning a response immediately.
+```ruby
+# do pre-processing with the request
+unless request.headers["Authorization"] == "Bearer token-123="  # pretend we verified the token properly
+  redirect = Diode::Response.new(402, JSON.dump({"status": "not authenticated"}))
+  remoteIP = request.remote.ip_address # the source of the request is available
+  puts("[.] intercepting an unauthenticated request from ip=#{remoteIP}")  # pretend we logged the failed access attempt
+  return redirect
+end
+```
+One other aspect worth pointing out is that the remote IP of the requestor is available as `request.remote.ip_address` which can be useful for logging failed access attempts or even for use in the authentication process itself.
+
+### Chaining
+The second task of a filter is to pass the request to the next filter in the chain. The last filter in the chain is always the server itself, which will delegate the request to the service nominated by the routing rules.
+
+When a server is created, it has a list of filters which contains only itself. When a filter is added, it is placed first in the chain:
+```ruby
+# before: server.filters == [server]
+server.filters.unshift(authFilter)
+# after: server.filters == [authFilter, server]
+```
+If more filters were added, they too would be prepended to the chain with the server at the end of the chain.
+When a request arrives, it gets a copy of the filters chain. As each filter performs its processing, it needs to pass control to the next filter:
+```ruby
+nextFilter = request.filters.shift()
+response = nextFilter.serve(request)
+# or
+response = (request.filters.shift).serve(request)
+```
+Note that in the second form, the parentheses are important because they cause the evaluation `shift` to occur first, before the request (with its copy of the filter chain) is passed to the serve method of the next filter. Without the parentheses, the request is passed with the original chain with the current filter still first in the list, leading to an endless loop.
