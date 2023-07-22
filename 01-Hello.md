@@ -73,4 +73,4 @@ Although this is a very simple example, you can probably see how useful this cou
 a REST API to produce a certain response for testing.
 
 ### Next
-Ready for more? [02 Config](https://github.com/kjellhex/diode/wiki/02-Configuration) shows how service configuration and application settings work.
+Ready for more? [02 Configuration](https://github.com/kjellhex/diode/wiki/02-Configuration) shows how service configuration and application settings work.
