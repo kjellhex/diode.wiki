@@ -103,3 +103,6 @@ puts("[+] listening on port #{port}")
 diode.start()
 puts("\r[.] stopped")
 ```
+
+### Next
+The next tutorial [03 REST](https://github.com/kjellhex/diode/wiki/03-Rest) shows how to handle GET and POST, and how to access request parameters.
