@@ -124,6 +124,17 @@ The `post` method first checks that the posted body is JSON, and then tries to p
 return badRequest() unless request.headers["Content-Type"].downcase() == "application/json"
 payload = JSON.parse(request.body)
 ```
-
-
+Next it obtains the new state from the payload and checks if the value is valid. The string value is converted into a symbol. If the value is not one of the valid states, then the payload and the request is inspected so the developer can see all the values that were received, and the Bad Request response is returned:
+``` ruby
+newState = payload["state"].to_sym
+unless @@validStates.include?(newState)
+  p :badstate, payload, request # so we can see what the payload contains
+  return badRequest()
+end
+```
+If validation was successful, then the state is updated, and a response generated:
+``` ruby
+@@operationalStatus = newState
+Diode::Response.new(200, JSON.dump({"status": "updated"}))
+```
 
