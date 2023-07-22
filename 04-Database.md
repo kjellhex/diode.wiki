@@ -1,4 +1,4 @@
-A database-driven service is probably the first idea that comes to mind when thinking about a rest service. We have already seen how to use JSON with Diode - let's examine a case where we are using XML instead.
+A database-driven service is probably the first idea that comes to mind when thinking about a rest service, so let's build that now. We have already seen how to use JSON with Diode - let's examine a case where we are using XML instead.
 
 ## Code
 We need one script to set up a database to work on - let's use SQLite3 to keep things simple. A simple server and a service that can fetch a record or update a record will be enough to demonstrate how Diode can be used to quickly build a data-driven service.
