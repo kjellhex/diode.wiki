@@ -5,7 +5,7 @@ We need one script to set up a database to work on - let's use SQLite3 to keep t
 
 ### Database
 Let's create a simple library database with a `books` table:
-``` ruby
+```ruby
 # create-db.rb
 require 'sqlite3'
 db = SQLite3::Database.new "library.db"
@@ -16,13 +16,24 @@ db.execute("INSERT INTO books (id, title, author) VALUES (?,?,?)", [7, "Disinteg
 puts("[+] sample database created")
 ```
 and execute it:
-``` sh
+```bash
 $ ruby create-db.rb
 [+] sample database created
 ```
 
 ### Server
-
+The server stores a reference to the database in the global `$db` variable so that it can be accessed by any service. The `Book` service is mounted on `/book` and the server started:
+```ruby
+# db-server.rb
+require 'diode/server'
+require 'sqlite3'
+$db = SQLite3::Database.new "library.db"
+routing = [
+  [%r{^/book$}, "Book"]
+]
+load 'book.rb'
+Diode::Server.new(3999, routing).start()
+```
 
 ### Service
 
