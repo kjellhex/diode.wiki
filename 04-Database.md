@@ -44,10 +44,10 @@ class Book
 
   def get(request)
     if request.params.key?("id")
-			bookid = request.params["id"] || ""
-			row = $db.execute("SELECT * FROM books WHERE id=?", bookid.to_i()).first()
-			return Diode::Response.new(404, JSON.dump({"reason": "not found"})) if row.empty?
-			bookid, title, author = row
+      bookid = request.params["id"] || ""
+      row = $db.execute("SELECT * FROM books WHERE id=?", bookid.to_i()).first()
+      return Diode::Response.new(404, JSON.dump({"reason": "not found"})) if row.empty?
+      bookid, title, author = row
       body = [
       "<book id=\"#{bookid}\">",
       "  <title>#{title}</title>",
@@ -73,7 +73,7 @@ class Book
     title = request.fields["title"] || ""
     author = request.fields["author"] || ""
     return Diode::Response.new(400, JSON.dump({"reason": "need id, title, author"})) if bookid.empty? or author.empty? or title.empty?
-		$db.execute("UPDATE books SET title=?, author=? WHERE id=?", [title, author, bookid])
+    $db.execute("UPDATE books SET title=?, author=? WHERE id=?", [title, author, bookid])
     Diode::Response.new(200, "<status>success</status>", {"Content-Type" => "application/xml", "Cache-Control" => "no-cache"})
   end
 
@@ -98,4 +98,30 @@ and visit http://127.0.0.1:3999/book to see a list of all the books:
   </book>
 </list>
 ```
+If you would like to see the details of just one book, provide its identifier: http://127.0.0.1:3999/book?id=3
+```xml
+<book id="3">
+  <title>War and Peace</title>
+  <author>Leo Tolstoy</author>
+</book>
+```
+And to update the details of War and Peace, POST to the same URL:
+```xml
+<book id="3">
+  <title>War and Peace</title>
+  <author>Richard Haas</author>
+</book>
+```
+
 ## How does it work?
+Setting up the database is trivial for anyone with experience of SQL, and for everyone else the [SQLite3 documentation](https://rubydoc.info/gems/sqlite3) is a great place to start. The only interesting aspect of the server is that we create a reference to the database in the global `$db` variable so that it is available to any service.
+
+### Fetching all records
+
+
+### Fetching a specific record
+
+
+### Updating a record
+
+
