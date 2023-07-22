@@ -59,10 +59,22 @@ $ ruby status-server.rb
 ```
 and visit http://127.0.0.1:3999/status to see the initial status:
 ``` json
-{ "operationalStatus": "online" }
+{ 
+  "operationalStatus": "online" 
+}
+```
+and to see more details, add a parameter: http://127.0.0.1:3999/status?extra=true
+``` json
+{ 
+  "operationalStatus": "online" ,
+  "category": "development"
+}
 ```
 
-To update the status, POST a request using Postman or Rester 
+To update the status, POST a request to http://127.0.0.1:3999/status with a body:
+```
+{ "state": "offline" }
+```
 
 ## How does it work?
 
