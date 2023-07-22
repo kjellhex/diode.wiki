@@ -1,12 +1,11 @@
-A database-driven service is probably the first idea that comes to mind when thinking about a rest service, so let's get to it.
+A database-driven service is probably the first idea that comes to mind when thinking about a rest service. We have already seen how to use JSON with Diode - let's examine a case where we are using XML instead.
 
 ## Code
 We need one script to set up a database to work on - let's use SQLite3 to keep things simple. A simple server and a service that can fetch a record or update a record will be enough to demonstrate how Diode can be used to quickly build a data-driven service.
 
 ### Database
-Let's create a simple library database with a `books` table:
+Create a simple library database with a `books` table by placin gthe following code into a file named `create-db.rb`:
 ```ruby
-# create-db.rb
 require 'sqlite3'
 db = SQLite3::Database.new "library.db"
 db.execute("DROP TABLE IF EXISTS books;")
@@ -22,9 +21,8 @@ $ ruby create-db.rb
 ```
 
 ### Server
-The server stores a reference to the database in the global `$db` variable so that it can be accessed by any service. The `Book` service is mounted on `/book` and the server started:
+Create a simple server in `db-server.rb`:
 ```ruby
-# db-server.rb
 require 'diode/server'
 require 'sqlite3'
 $db = SQLite3::Database.new "library.db"
@@ -36,7 +34,68 @@ Diode::Server.new(3999, routing).start()
 ```
 
 ### Service
+Place the service code in `book.rb`:
+```ruby
+class Book
 
+  def serve(request)
+    request.method == "GET" ? get(request) : post(request)
+  end
 
+  def get(request)
+    if request.params.key?("id")
+			bookid = request.params["id"] || ""
+			row = $db.execute("SELECT * FROM books WHERE id=?", bookid.to_i()).first()
+			return Diode::Response.new(404, JSON.dump({"reason": "not found"})) if row.empty?
+			bookid, title, author = row
+      body = [
+      "<book id=\"#{bookid}\">",
+      "  <title>#{title}</title>",
+      "  <author>#{author}</author>",
+      "</book>"].join("\n")
+    else # return all books
+      list = $db.execute("SELECT * FROM books").collect{ |id,title,author|
+        ["  <book id=\"#{id}\">",
+        "    <title>#{title}</title>",
+        "    <author>#{author}</author>",
+        "  </book>"].join("\n")
+      }
+      body = "<list>\n#{list.join("\n")}\n</list>"
+    end
+    Diode::Response.new(200, body, {"Content-Type" => "application/xml", "Cache-Control" => "no-cache"})
+  end
 
+  def post(request)
+    return Diode::Response.new(400, JSON.dump({"reason": "not xml"})) unless request.headers["Content-Type"].downcase().end_with?("/xml")
+    request.hash_xml()  # parse the XML payload into the request.fields hash
+    p request
+    bookid = request.fields["id"] || ""
+    title = request.fields["title"] || ""
+    author = request.fields["author"] || ""
+    return Diode::Response.new(400, JSON.dump({"reason": "need id, title, author"})) if bookid.empty? or author.empty? or title.empty?
+		$db.execute("UPDATE books SET title=?, author=? WHERE id=?", [title, author, bookid])
+    Diode::Response.new(200, "<status>success</status>", {"Content-Type" => "application/xml", "Cache-Control" => "no-cache"})
+  end
+
+end
+```
+
+### Running the server
+Execute the sample code by running:
+```bash
+$ ruby db-server.rb
+```
+and visit http://127.0.0.1:3999/book to see a list of all the books:
+```xml
+<list>
+  <book id="3">
+    <title>War and Peace</title>
+    <author>Leo Tolstoy</author>
+  </book>
+  <book id="7">
+    <title>Disintegration</title>
+    <author>Andrei Martyanov</author>
+  </book>
+</list>
+```
 ## How does it work?
