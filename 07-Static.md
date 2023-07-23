@@ -14,7 +14,7 @@ routing = [
   [%r{^/img/},  "Diode::Static", "assets/images"],
   [%r{^/},      "Diode::Static"]
 ]
-load './hello-service.rb'
+load './book.rb'
 Diode::Server.new(3999, routing).start()
 ```
 and start the server:
