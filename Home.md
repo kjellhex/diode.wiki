@@ -58,12 +58,12 @@ These concepts are illustrated in the tutorials.
 
 # Tutorials
 01. [Hello World](https://github.com/kjellhex/diode/wiki/01-Hello)
-02. Config - application-wide settings and configuring an individual service
-03. Multi - handle both GET and POST on the same URL path
-04. Database - a database-driven response content
-05. Filter - request pre-processing, response post-processing, and authentication
-06. Performance - 2000 transactions per second
-07. Static - serve static data if you must
+02. [Configuration](https://github.com/kjellhex/diode/wiki/02-Configuration) - application-wide settings and configuring an individual service
+03. [Rest](https://github.com/kjellhex/diode/wiki/03-Rest) - handle both GET and POST on the same URL path
+04. [Database](https://github.com/kjellhex/diode/wiki/04-Database) - a database-driven response content
+05. [Filters](https://github.com/kjellhex/diode/wiki/05-Filters) - request pre-processing, response post-processing, and authentication
+06. [Performance](https://github.com/kjellhex/diode/wiki/Performance) - Over 1000 transactions per second
+07. [Static](https://github.com/kjellhex/diode/wiki/07-Static) - serve static data if you must
 08. Scheduled - add scheduled methods to the application
 
 # Security
