@@ -62,8 +62,8 @@ These concepts are illustrated in the tutorials.
 03. [Rest](https://github.com/kjellhex/diode/wiki/03-Rest) - handle both GET and POST on the same URL path
 04. [Database](https://github.com/kjellhex/diode/wiki/04-Database) - a database-driven response content
 05. [Filters](https://github.com/kjellhex/diode/wiki/05-Filters) - request pre-processing, response post-processing, and authentication
-06. [Performance](https://github.com/kjellhex/diode/wiki/Performance) - Over 1000 transactions per second
-07. [Static](https://github.com/kjellhex/diode/wiki/07-Static) - serve static data if you must
+06. [Validation + logging](https://github.com/kjellhex/diode/wiki/06-Validation-and-logging) - suggestions to address common needs
+07. [Static](https://github.com/kjellhex/diode/wiki/07-Static) - serve static data
 08. Scheduled - add scheduled methods to the application
 
 # Security
