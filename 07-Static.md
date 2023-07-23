@@ -23,14 +23,26 @@ $ ruby static-server.rb
 ```
 then visit http://127.0.0.1:3999/ to see the demonstration page. Edit the data and save your changes.
 
-
+<img src="https://github.com/kjellhex/diode/blob/master/examples/07-static/images/currencies.png" alt="screenshot" width="500px"/>
 
 ## How does it work?
 
 ### Routing for static content
-
+The `CurrencyService` is mounted as normal on a path of `/curr`. Note that the `/img/` path points to the `images` directory, demonstrating how you can mount different folders of various paths of your choosing. Finally, we have a catch-all routing rule to try to serve static content for anything else, including `/index.html`.
+```ruby
+routing = [
+  [%r{^/curr$}, "CurrencyService"],
+  [%r{^/img/},  "Diode::Static", "images"],
+  [%r{^/},      "Diode::Static"]
+]
+```
 
 ### Diode::Static
+The Static class is very simple and limited. To expect the full power of nginx from 60 lines of ruby code is not realistic. If the request is for a directory, Static will attempt to serve index.html for that folder if it exists. More than 30 common mimetypes are covered, so there should be no problem serving HTML, JavaScript, CSS, and images and even PDFs. If you need a mimetype that is not currently in the list, just add it:
+```ruby
+Diode::Static.mimetypes["xyz"] = "weird/type"
+```
+The Diode::Static service assumes the current working directory is its document root unless explicitly instructed otherwise.
 
 ```ruby
 # lib/diode/static.rb
@@ -62,3 +74,6 @@ class Static
   end
 
 end
+```
+
+
