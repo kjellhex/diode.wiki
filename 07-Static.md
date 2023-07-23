@@ -76,5 +76,6 @@ class Static
 
 end
 ```
+The Diode::Static service does not generate an index listing for a directory - this is by design. That is a nice feature of web servers and Static is not a web server, it is just a quick mechanism to serve some supporting static content for situations like demonstrations.
 
 
