@@ -36,6 +36,7 @@ routing = [
   [%r{^/},      "Diode::Static"]
 ]
 ```
+Note how the last routing rule does not provide a specific directory as the document root for Diode::Static. That means it will default to the working directory, so the static-server is designed to be run from the folder it resides in.
 
 ### Diode::Static
 The Static class is very simple and limited. To expect the full power of nginx from 60 lines of ruby code is not realistic. If the request is for a directory, Static will attempt to serve index.html for that folder if it exists. More than 30 common mimetypes are covered, so there should be no problem serving HTML, JavaScript, CSS, and images and even PDFs. If you need a mimetype that is not currently in the list, just add it:
