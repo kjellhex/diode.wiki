@@ -5,7 +5,7 @@
 
 While there are several wonderful and complex ruby application servers, sometimes you don't want the complexity.
 Rack is simple and it has plugins, but sometimes you want more control and performance.
-You might want Diode: especially if you want to start very simply, then not be constrained as you add more features.
+You might want Diode: especially if you want to start very simply, add more features and not be constrained.
 
 **What is Diode?**
 
