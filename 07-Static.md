@@ -1,5 +1,5 @@
 ## Motivation
-Diode makes it easy to build data-driven REST services, but often those services are consumed by a web application. Demonstrating the services then might involve a web page fetching the data, populating a form, and posting the changes back to the server. While Diode is designed to operate behind a web server that can serve statis content, leaving the diode-powered server to handle rest services only, there may be times (such as a quick demo) when it would be convenient for the server to serve up some limited static content as well.
+Diode makes it easy to build data-driven REST services, but often those services are consumed by a web application. Demonstrating the services then might involve a web page fetching the data, populating a form, and posting the changes back to the server. While Diode is designed to operate behind a web server that can serve static content, leaving the diode-powered server to handle rest services only, there may be times (such as a quick demo) when it would be convenient for the server to serve up some limited static content as well.
 
 For example, if you want to provide some demonstration code to someone who does not have the ability or time to install and configure a web server and deploy the static content needed to connect with the diode services, just have the diode serve also provide the HTML, CSS, and JavaScript directly.
 
@@ -10,11 +10,11 @@ Copy the files in the [examples/07-static](https://github.com/kjellhex/diode/tre
 ```ruby
 require 'diode/server'
 routing = [
-  [%r{^/book$}, "Book"],
-  [%r{^/img/},  "Diode::Static", "assets/images"],
+  [%r{^/curr$}, "CurrencyService"],
+  [%r{^/img/},  "Diode::Static", "images"],
   [%r{^/},      "Diode::Static"]
 ]
-load './book.rb'
+load './currency-service.rb'
 Diode::Server.new(3999, routing).start()
 ```
 and start the server:
@@ -22,6 +22,8 @@ and start the server:
 $ ruby static-server.rb
 ```
 then visit http://127.0.0.1:3999/ to see the demonstration page. Edit the data and save your changes.
+
+
 
 ## How does it work?
 
