@@ -1,4 +1,4 @@
-## Throughput
+## Throughput test
 How many transactions a second can a Diode serve handle? Well let's see. Using the server from the 07-Static example we can make a request to fetch currency details from the database at http://127.0.0.1:3999/curr?cid=1
 
 In one terminal, start the server:
