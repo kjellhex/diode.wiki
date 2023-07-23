@@ -64,7 +64,6 @@ These concepts are illustrated in the tutorials.
 05. [Filters](https://github.com/kjellhex/diode/wiki/05-Filters) - request pre-processing, response post-processing, and authentication
 06. [Validation + logging](https://github.com/kjellhex/diode/wiki/06-Validation-and-logging) - suggestions to address common needs
 07. [Static](https://github.com/kjellhex/diode/wiki/07-Static) - serve static data
-08. Scheduled - add scheduled methods to the application
 
 # Security
 Diode reduces the attack surface by supporting just what is needed and no more:
