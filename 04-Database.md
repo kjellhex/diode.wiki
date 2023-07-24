@@ -4,7 +4,7 @@ A database-driven service is probably the first idea that comes to mind when thi
 We need one script to set up a database to work on - let's use SQLite3 to keep things simple. A simple server and a service that can fetch a record or update a record will be enough to demonstrate how Diode can be used to quickly build a data-driven service.
 
 ### Database
-Create a simple library database with a `books` table by placin gthe following code into a file named `create-db.rb`:
+Create a simple library database with a `books` table by placing the following code into a file named `create-db.rb`:
 ```ruby
 require 'sqlite3'
 db = SQLite3::Database.new "library.db"
