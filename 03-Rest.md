@@ -30,7 +30,7 @@ class Status
 
   def get(request)
     h = { "operationalStatus": @@operationalStatus.to_s() }
-    h["category"] = request["category"] if request.params["extra"].to_s == "true"
+    h["category"] = request[:category] if request.params["extra"].to_s == "true"
     Diode::Response.new(200, JSON.dump(h), {"Cache-Control" => "no-cache"})
   end
 
@@ -83,8 +83,8 @@ Common options for maintaining some state in an application include using global
 In this case, we store the status in a class variable for demonstration purposes:
 ``` ruby
 class Status
-  @@operationalStatus = "online"
-  @@validStates = ["online", "quiet", "offline"]
+  @@operationalStatus = :online
+  @@validStates = [:online, :quiet, :offline]
 ```
 
 ### HTTP Methods
