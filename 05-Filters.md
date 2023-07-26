@@ -1,5 +1,9 @@
 Diode supports Filters which can pre-process a request before it arrives at the service, and then post-process the response before it is returned to the client. A common use of filters is for Authentication, whereby the request is rejected if the user is not authenticated, or else the verified userid is securely added to the request for use by the service. 
 
+<img src="https://github.com/kjellhex/diode/blob/master/examples/05-filters/filters.jpg?raw=true" width="600px" alt="filter flow diagram"/>
+
+Filters can be chained. The request flows through the first filter where is it pre-processed, then to the next filter, then to the service which produces a response. The response flows back the same way, through the second filter for post-processing of the response, then to the first filter, then back to the client.
+
 ## Code
 ### Without authentication
 Let's start with a simple server that has no authentication. Place this code into the `auth-server.rb`:
