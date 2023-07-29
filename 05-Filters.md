@@ -116,3 +116,5 @@ The response can be modified, and then it must be returned:
   response.headers["Cache-Control"] = "no-store"
   return response
 ```
+
+There are a couple of things every application needs and [06 validation and logging](https://github.com/kjellhex/diode/wiki/06-Validation-and-logging) has some suggestions.
