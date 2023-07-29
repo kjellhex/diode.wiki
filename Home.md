@@ -72,5 +72,5 @@ Diode reduces the attack surface by supporting just what is needed and no more:
 - only binds to 127.0.0.1 - Diode servers should be proxied behind a real webserver like nginx
 - only supports HTTP version 1.0 and 1.1 (until the list of vulnerabilities for HTTP/2 shrinks)
 - serves static content, but this should be limited to a bit of html, css, javascript, and some images and not much else, or else you might have misunderstood the intention of Diode
-- behaves well as a unix daemon
+- behaves well as a unix daemon (eg. stops gracefully on SIGINT)
 - insists on a very precise format for XML which allows for very strict parsing without the need for a large vulnerable xml library.
