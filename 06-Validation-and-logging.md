@@ -7,6 +7,17 @@ It may be useful to create a set of validation routines to reduce the workload i
 
 An example [gist - valid.rb](https://gist.github.com/kjellhex/ec0432623ada287b59803900b5da95ee) is offered to demonstrate one way of approaching the challenge of validating user input. Feel free to take it and modify it for your needs, or else ignore it as you see fit.
 
+Here are some examples of what it can do for you. Each of these statements does nothing if the data is valid, or raises a RuntimeError id the data is invalid:
+```ruby
+Valid.input(s, :digits, 6) ensures the string contains only digits and is not longer than 6 digits
+Valid.input(s, :digits, 7..9) ensures the string has a length of 7,8 or 9 digits only
+Valid.input(s, :digits, 6..6) ensures the string has a length of exactly 6 digits only
+Valid.input(s, :text, 35) ensures the string is less than 36 chars long (any chars allowed)
+Valid.input(s, :alpha, 12) ensures the string is less than 12 chars long and contains only letters (a..zA..Z)
+Valid.input(s, "1234567890,.$-", 5..8) allows a formatted dollar amount using custom charset
+Valid.input(s, :date) checks for exactly 8 digits that make a valid date
+```
+
 ## Logging
 There is a standard logger provided by Ruby and there are gems, or you can create your own. 
 
