@@ -138,3 +138,6 @@ If validation was successful, then the state is updated, and a response generate
 Diode::Response.new(200, JSON.dump({"status": "updated"}))
 ```
 
+Congratulations! You can build REST APIs. 
+
+Now its time to make your services [database-driven](https://github.com/kjellhex/diode/wiki/04-Database).
