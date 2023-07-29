@@ -6,7 +6,7 @@ In one terminal, start the server:
 $ ruby static-server.rb
 ```
 
-In a separate terminal, start the load test using <a href="https://github.com/wg/wrk" target="_blank">wrk</a>:
+In a separate terminal, start the load test using [wrk](https://github.com/wg/wrk):
 ```bash
 $ wrk --connections 10 --threads 10 --duration 30s --latency --timeout 5s http://127.0.0.1:3999/curr?cid=1
 ```
