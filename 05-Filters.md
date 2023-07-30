@@ -87,6 +87,8 @@ end
 ```
 One other aspect worth pointing out is that the remote IP of the requestor is available as `request.remote.ip_address` which can be useful for logging failed access attempts or even for use in the authentication process itself.
 
+You are free to handle authentication however you prefer. If the user has a session cookie named `auth`, the value is accessible from `request.cookies['auth']`. 
+
 ### Chaining
 The second task of a filter is to pass the request to the next filter in the chain. The last filter in the chain is always the server itself, which will delegate the request to the service nominated by the routing rules.
 
