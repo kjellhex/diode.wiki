@@ -157,7 +157,7 @@ Only if the record was found does the service return the corresponding XML:
 end
 Diode::Response.xml(200, body)
 ```
-Since the Book service is producing XML, we use Response.xml instead of Response.new because Diode defaults to JSON.
+Since the Book service is producing XML, we use `Response.xml` instead of `Response.new` because Diode defaults to JSON.
 
 ### XML records
 The `Book` service updates the database if a valid record is posted to the `/book` path. The first thing to check is that the request is XML of some kind, either `text/xml` or `application/xml`. If not, the request is rejected with a 400 Bad Request response.
