@@ -45,9 +45,9 @@ class Book
   def get(request)
     if request.params.key?("id")
       bookid = request.params["id"] || ""
-      return Diode::Response.new(404, "<reason>no id</reason>", {"Content-Type" => "application/xml"}) if bookid.empty?
+      return Diode::Response.xml(404, "<reason>no id</reason>") if bookid.empty?
       row = $db.execute("SELECT * FROM books WHERE id=?", bookid.to_i()).first()
-      return Diode::Response.new(404, "<reason>not found</reason>", {"Content-Type" => "application/xml"}) if row.empty?
+      return Diode::Response.xml(404, "<reason>not found</reason>") if row.empty?
       bookid, title, author = row
       body = assemble_xml(bookid, title, author)
     else # return all books
@@ -56,21 +56,21 @@ class Book
       }
       body = "<list>\n#{list.join("\n")}\n</list>"
     end
-    Diode::Response.new(200, body, {"Content-Type" => "application/xml"})
+    Diode::Response.xml(200, body)
   end
 
   def post(request)
-    return Diode::Response.new(400, "<reason>not xml</reason>", {"Content-Type" => "application/xml"}) unless request.headers["Content-Type"].downcase().end_with?("/xml")
+    return Diode::Response.xml(400, "<reason>not xml</reason>") unless request.headers["Content-Type"].downcase().end_with?("/xml")
     request.hash_xml()  # parse the XML payload into the request.fields hash
     p request
     bookid = request.fields["id"] || ""
     title = request.fields["title"] || ""
     author = request.fields["author"] || ""
-    return Diode::Response.new(400, "<reason>need id, title, author</reason>", {"Content-Type" => "application/xml"}) if bookid.empty? or author.empty? or title.empty?
+    return Diode::Response.xml(400, "<reason>need id, title, author</reason>") if bookid.empty? or author.empty? or title.empty?
     $db.execute("UPDATE books SET title=?, author=? WHERE id=?", [title, author, bookid])
-    Diode::Response.new(200, "<status>success</status>", {"Content-Type" => "application/xml"})
+    Diode::Response.xml(200, "<status>success</status>")
   rescue
-    Diode::Response.new(500, "<status>failure</status>", {"Content-Type" => "application/xml"})
+    Diode::Response.xml(500, "<status>failure</status>")
   end
   
   def assemble_xml(id, title, author)
@@ -146,24 +146,24 @@ For a specific record, given by the `id` parameter, the service needs to get the
 ```ruby
 if request.params.key?("id")
   bookid = request.params["id"] || ""
-  return Diode::Response.new(404, "<reason>no id</reason>", {"Content-Type" => "application/xml"}) if bookid.empty?
+  return Diode::Response.xml(404, "<reason>no id</reason>") if bookid.empty?
   row = $db.execute("SELECT * FROM books WHERE id=?", bookid.to_i()).first()
-  return Diode::Response.new(404, "<reason>not found</reason>", {"Content-Type" => "application/xml"}) if row.empty?
+  return Diode::Response.xml(404, "<reason>not found</reason>") if row.empty?
 ```
 Only if the record was found does the service return the corresponding XML:
 ```ruby
   bookid, title, author = row
   body = assemble_xml(bookid, title, author)
 end
-Diode::Response.new(200, body, {"Content-Type" => "application/xml"})
+Diode::Response.xml(200, body)
 ```
-Since the Book service is producing XML, the `Content-Type` header needs to be set to `application/xml` because Diode defaults to JSON.
+Since the Book service is producing XML, we use Response.xml instead of Response.new because Diode defaults to JSON.
 
 ### XML records
 The `Book` service updates the database if a valid record is posted to the `/book` path. The first thing to check is that the request is XML of some kind, either `text/xml` or `application/xml`. If not, the request is rejected with a 400 Bad Request response.
 ```ruby
   def post(request)
-    return Diode::Response.new(400, "<reason>not xml</reason>", {"Content-Type" => "application/xml"}) unless request.headers["Content-Type"].downcase().end_with?("/xml")
+    return Diode::Response.xml(400, "<reason>not xml</reason>") unless request.headers["Content-Type"].downcase().end_with?("/xml")
 ```
 For JSON payloads, the `json` gem provides excellent support for parsing and generating JSON. For XML, however, there is a long and sorry history of XML parsers having security holes, due in part to the nature of the XML specification. Diode took a design decision not to use a full-featured XML parser but to instead insist on a very strict format which lends itself to safe parsing.
 
@@ -199,11 +199,11 @@ is parsed by `hash_xml` into:
 ```
 Now that the field values have been extracted, the update request is rejected if any of the three fields is empty. We omit here any more detailed input validation. Finally, the database record is updated with the given data, and a success response returned. Should anything go wrong with the database operation, a failure message is returned instead.
 ```ruby
-    return Diode::Response.new(400, "<reason>need id, title, author</reason>", {"Content-Type" => "application/xml"}) if bookid.empty? or author.empty? or title.empty?
+    return Diode::Response.xml(400, "<reason>need id, title, author</reason>") if bookid.empty? or author.empty? or title.empty?
     $db.execute("UPDATE books SET title=?, author=? WHERE id=?", [title, author, bookid])
-    Diode::Response.new(200, "<status>success</status>", {"Content-Type" => "application/xml"})
+    Diode::Response.xml(200, "<status>success</status>")
   rescue
-    Diode::Response.new(500, "<status>failure</status>", {"Content-Type" => "application/xml"})
+    Diode::Response.xml(500, "<status>failure</status>")
   end
 ```
 
