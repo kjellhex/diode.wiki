@@ -11,7 +11,7 @@ In a separate terminal, start the load test using [wrk](https://github.com/wg/wr
 $ wrk --connections 10 --threads 10 --duration 30s --latency --timeout 5s http://127.0.0.1:3999/curr?cid=1
 ```
 
-The performance appears to be high and constant thanks to Async-IO on which the server is built.
+The performance appears to be high and constant thanks to Async and Fibers on which the server is built.
 The memory usage was also constant at around 240MB although the diode server was using up to 70% CPU on my laptop.
 
 ```bash
