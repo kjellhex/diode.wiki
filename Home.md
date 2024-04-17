@@ -9,7 +9,7 @@ You might want Diode: especially if you want to start very simply, add more feat
 
 **What is Diode?**
 
-Diode is only 4 classes: a fast `Server` built on the awesome [async/io](https://github.com/socketry/async-io), an HTTP `Request` class, an HTTP `Response` class, and a `Static` class to support serving static content. It gives you what you need and gets out of the way.
+Diode is only 4 classes: a fast `Server` built on the brilliant [async](https://github.com/socketry/async) gem and Fibers, an HTTP `Request` class, an HTTP `Response` class, and a `Static` class to support serving static content. It gives you what you need and gets out of the way.
 Your services are yours - any class as long as it has a `serve()` method.
 Diode is designed to make it easy to build and deploy an HTTP service quickly - perhaps for a demo or a test.
 
