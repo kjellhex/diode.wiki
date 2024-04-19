@@ -11,7 +11,7 @@ Copy the files in the [examples/07-static](https://github.com/kjellhex/diode/tre
 require 'diode/server'
 routing = [
   [%r{^/curr$}, "CurrencyService"],
-  [%r{^/img/},  "Diode::Static", "images"],
+  [%r{^/img/\w+\.(jpg|png)$},  "Diode::Static", "."],
   [%r{^/},      "Diode::Static"]
 ]
 load './currency-service.rb'
@@ -28,15 +28,15 @@ then visit http://127.0.0.1:3999/ to see the demonstration page. Edit the data a
 ## How does it work?
 
 ### Routing for static content
-The `CurrencyService` is mounted as normal on a path of `/curr`. Note that the `/img/` path points to the `images` directory, demonstrating how you can mount different folders of various paths of your choosing. Finally, we have a catch-all routing rule to try to serve static content for anything else, including `/index.html`.
+The `CurrencyService` is mounted as normal on a path of `/curr`. Note that the pattern for images restricts requests to only those matching the pattern, demonstrating how you can securely expose only certain files (this is just an demo example - in this case it is actually obviated by the next rule). Finally, we have a catch-all routing rule to try to serve static content for anything else, including `/index.html`.
 ```ruby
 routing = [
   [%r{^/curr$}, "CurrencyService"],
-  [%r{^/img/},  "Diode::Static", "images"],
+  [%r{^/img/\w+\.(jpg|png)$},  "Diode::Static", "."],
   [%r{^/},      "Diode::Static"]
 ]
 ```
-Note how the last routing rule does not provide a specific directory as the document root for Diode::Static. That means it will default to the working directory, so the static-server is designed to be run from the folder it resides in.
+Note how the last routing rule does not provide a specific directory as the document root for Diode::Static. That means it will default to the current working directory. Supply the document root directory as a third element of the rule to make it independent of the current working directory.
 
 ### Diode::Static
 The Static class is very simple and limited. To expect the full power of nginx from 60 lines of ruby code is not realistic. If the request is for a directory, Static will attempt to serve index.html for that folder if it exists. More than 30 common mimetypes are covered, so there should be no problem serving HTML, JavaScript, CSS, and images and even PDFs. If you need a mimetype that is not currently in the list, just add it:
